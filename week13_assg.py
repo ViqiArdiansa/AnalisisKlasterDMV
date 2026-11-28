@@ -11,7 +11,8 @@ from sklearn.metrics import (
     silhouette_score, davies_bouldin_score,
     calinski_harabasz_score, pairwise_distances
 )
-from sklearn_extra.cluster import KMedoids
+import kmedoids
+
 from kmodes.kmodes import KModes
 from kmodes.kprototypes import KPrototypes
 
@@ -174,13 +175,12 @@ if run:
             elif method == "K-Medoids":
                 # Fit pada sampel agar matriks jarak tidak terlalu besar.
                 X_sample = X_num_scaled.iloc[sample_idx].to_numpy()
-                medoid_model = KMedoids(
-                    n_clusters=k, metric="euclidean",
-                    method="pam", init="k-medoids++",
-                    random_state=random_state
-                )
-                medoid_model.fit(X_sample)
-                medoids = medoid_model.cluster_centers_
+                dist_sample = pairwise_distances(X_sample, metric="euclidean")
+
+                # PAM dengan inisialisasi BUILD (setara method="pam" pada sklearn-extra)
+                medoid_model = kmedoids.pam(dist_sample, k, max_iter=100, init="build")
+                medoids = X_sample[np.asarray(medoid_model.medoids)]
+
                 # Assign seluruh observasi ke medoid terdekat.
                 labels = pairwise_distances(
                     X_num_scaled.to_numpy(), medoids
