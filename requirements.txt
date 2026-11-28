@@ -4,5 +4,5 @@ numpy
 matplotlib
 seaborn
 scikit-learn
-scikit-learn-extra
+scipy
 kmodes
